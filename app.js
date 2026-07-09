@@ -3,6 +3,7 @@ const cors = require("cors");
 const seq = require("./config/db");
 const User = require("./models/User");
 const Student = require("./config/Student");
+const { Op } = require("sequelize");  
 
 const app = express();
 
@@ -83,6 +84,29 @@ app.put("/students/:id", async (req, res) => {
     });
 
     res.send({ message: "Student updated successfully" });
+  } catch (err) {
+    res.status(500).json(err);
+  }
+});
+
+// Search student by CNE
+app.get("/students/search", async (req, res) => {
+  try {
+    const cne = req.query.cne;
+
+    if (!cne) {
+      return res.status(400).json({ message: "CNE is required" });
+    }
+
+    const students = await Student.findAll({
+      where: {
+        CNE: {
+          [Op.like]: `%${cne}%`,
+        },
+      },
+    });
+
+    res.json(students);
   } catch (err) {
     res.status(500).json(err);
   }
